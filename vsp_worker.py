@@ -33,9 +33,6 @@ def main():
     wing_area_planform = float(sys.argv[4])
 
     try:
-        # Import here so any openvsp init happens inside the subprocess
-        from Analysis import Aero
-
         worker_root = os.path.join(
             os.path.dirname(os.path.abspath(__file__)),
             "output_vsp_files",
@@ -55,7 +52,19 @@ def main():
         # copy so parallel workers do not contend for the same files.
         os.chdir(work_dir)
 
-        aero = Aero(path=local_vsp_file, Engine_Power=engine_power, xcg=cg)
+        # OpenVSP/VSPAero also create short-lived files in %TEMP%. With 4+ parallel
+        # workers sharing one %TEMP% they collide ("file is being used by another
+        # process", exit 0xC0000409). Give this worker its own temp folder; it must be
+        # set BEFORE openvsp is imported.
+        private_tmp = os.path.join(work_dir, "_tmp")
+        os.makedirs(private_tmp, exist_ok=True)
+        os.environ["TEMP"] = os.environ["TMP"] = private_tmp
+        tempfile.tempdir = private_tmp
+
+        # Import here so any openvsp init happens inside the subprocess
+        from Analysis import Aero
+
+        aero =Aero(path=local_vsp_file, Engine_Power=engine_power, xcg=cg)
         # CL_req is computed inside compute_objective() from THIS candidate's
         # planform area, so each design is checked against its own wing.
         aero.wing_area_planform = wing_area_planform

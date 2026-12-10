@@ -119,10 +119,10 @@ class Wing_Position_Config:
 
     def Mid(self):
         Wing_X_loc = 0.4 * self.fuselage_length
-        Wing_Z_Loc = 0
+        Wing_Z_Loc = 0.05*self.fuselage_height
         return Wing_X_loc, Wing_Z_Loc
 
     def High(self):
         Wing_X_loc = 0.4 * self.fuselage_length
-        Wing_Z_Loc = 0.47*self.fuselage_height
+        Wing_Z_Loc = 0.4*self.fuselage_height
         return Wing_X_loc, Wing_Z_Loc

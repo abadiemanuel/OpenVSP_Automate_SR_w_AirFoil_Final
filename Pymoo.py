@@ -37,7 +37,7 @@ This code uses the NSGA2 to run the framework
 """
 
 # Parallelism settings
-N_PARALLEL_WORKERS = min(os.cpu_count() or 3, 3)  # Balanced for 24-core system
+N_PARALLEL_WORKERS = min(os.cpu_count() or 10, 10)  # Balanced for 24-core system
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 print(f"Parallel workers: {N_PARALLEL_WORKERS} (CPUs detected: {os.cpu_count()})")
 
@@ -100,6 +100,7 @@ G_FAIL = {
     "crash":        [10.0, 10.0, 10.0],   # worker died / no usable result
     "no_CL_req":    [10.0,  0.0,  0.0],
     "aero_invalid": [ 0.0,  5.0,  0.0],
+    "CDi_negative": [ 0.0,  5.0,  0.0],   # negative surface CDi at cruise (solver artifact); same flat penalty, tracked separately
 }
 LOG_KEYS = ["CL_req", "CL_min", "CL_max", "AoA_at_CL", "CMy", "SM", "cd0_total",
             "CD_vsp", "CD_hyb", "CLtot", "L/D_2", "CDi", "CDi_visc", "n_bad_alpha"]
@@ -395,7 +396,7 @@ class Genetic(Problem):
 problem = Genetic()
 
 algorithm = NSGA2(
-    pop_size=3,
+    pop_size=10,
     sampling=MixedVariableSampling(),
     mating=MixedVariableMating(eliminate_duplicates= MixedVariableDuplicateElimination()),
     eliminate_duplicates=False

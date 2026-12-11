@@ -70,7 +70,7 @@ def get_yes_no(prompt, default):
 # Defaults follow Integrated Pyhtin/inputs.py: thesis mission without the loiter leg, no landing constraint
 inputs = {
     # Mission
-    'payload':0.51 , #kg (15.5 N)
+    'payload':0.51 , #kg (5 N)
     'payload_l': 0.15, # m, placeholder
     'payload_w': 0.1, # m, placeholder
     'payload_h': 0.1, # m, placeholder

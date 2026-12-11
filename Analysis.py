@@ -319,6 +319,7 @@ class Aero:
             CL_unreachable  CL_req > CL_max of the valid sweep  (graded in Pymoo)
             CL_below_sweep  CL_req < CL_min of the valid sweep  (graded in Pymoo)
             no_CL_req       CL_req could not be computed
+            CDi_negative    surface CDi < 0 at the cruise point (penalized like aero_invalid)
             aero_invalid    sweep unusable (non-finite, CD <= 0, non-monotonic CL, ...)
         Exceptions raised by VSPAero()/ParasiticDrag() still propagate -> worker crash.
         """
@@ -407,6 +408,16 @@ class Aero:
         CDi_visc_at = float(np.interp(AoA, a_v, CDo_visc))
         CD_vsp_at = float(np.interp(AoA, a_v, CD_v))
         CD_hyb = CDi_at + cd0_total + CDi_visc_at
+
+        # Safety reject: negative surface-integrated induced drag at cruise is
+        # unphysical (thin-fuselage plate interference, mostly mid wings) and
+        # inflates L/D_3. Checked only at the cruise point, not the whole sweep.
+        if not np.isfinite(CDi_at) or CDi_at < 0.0:
+            print(f"CDi_negative: negative surface CDi at cruise "
+                  f"(CDi={CDi_at:.5f}, alpha={AoA:.2f} deg)")
+            out["status"] = "CDi_negative"
+            out["AoA_at_CL"], out["CDi"] = AoA, CDi_at
+            return out
 
         if not np.isfinite(CD_hyb) or CD_hyb <= 0:
             print(f"aero_invalid: CD_hyb={CD_hyb}")
